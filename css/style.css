@@ -21381,6 +21381,15 @@ h1 + .tabs-line {
 	object-position: center;
 }
 
+/* The whole photo opens the zoom, not only the icon */
+.owl-timeline .thumbnail-mary-caption .icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
 .owl-timeline .owl-prev,
 .owl-timeline .owl-next {
 	top: 35%;
