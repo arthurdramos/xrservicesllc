@@ -1180,6 +1180,8 @@
 
 				$form.attr('novalidate', 'novalidate').ajaxForm({
 					dataType:     'json',
+					// Never leave the visitor on "Sending" if the service hangs
+					timeout:      25000,
 					// Read by the callbacks below; kept out of "data" so it is not e-mailed
 					extraData:    {"counter": i},
 					beforeSubmit: function (arr, $form, options) {
