@@ -21369,6 +21369,18 @@ h1 + .tabs-line {
 	background: #dddddd;
 }
 
+/* Same frame for every service photo, whatever its original proportions */
+.owl-timeline .thumbnail-mary-figure {
+	aspect-ratio: 420 / 308;
+	overflow: hidden;
+}
+
+.owl-timeline .thumbnail-mary-figure img {
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}
+
 .owl-timeline .owl-prev,
 .owl-timeline .owl-next {
 	top: 35%;
