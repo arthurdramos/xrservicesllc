@@ -1270,7 +1270,7 @@
 								output = $("#" + form.attr("data-form-output")),
 								select = form.find('select');
 
-						// FormSubmit answers 200 even when the message was not sent
+						// The form script answers 200 even when the message was not sent
 						if (!result || String(result.success) !== 'true') {
 							form.removeClass('form-in-process');
 							showSendError(output);
