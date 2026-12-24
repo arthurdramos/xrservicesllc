@@ -444,7 +444,7 @@
 
 					var $input = $(elements[j]);
 					if ((results = $input.regula('validate')).length) {
-						for (k = 0; k < results.length; k++) {
+						for (var k = 0; k < results.length; k++) {
 							errors++;
 							$input.siblings(".form-validation").text(results[k].message).parent().addClass("has-error");
 						}
@@ -1163,15 +1163,15 @@
 
 		// RD Mailform
 		if (plugins.rdMailForm.length) {
-			var i, j, k,
-					msg = {
-						'MF000': 'Successfully sent!',
-						'MF001': 'Recipients are not set!',
-						'MF002': 'Form will not work locally!',
-						'MF003': 'Please, define email field in your form!',
-						'MF004': 'Please, define type of your form!',
-						'MF254': 'Something went wrong with PHPMailer!',
-						'MF255': 'Successfully sent!'
+			var i,
+					hideTimer,
+					showSendError = function (output) {
+						output.html('<p><span class="icon text-middle fa fa-exclamation-triangle icon-xxs"></span><span>Message not sent. Please try again or call +1 (617) 501-2424.</span></p>');
+						output.addClass("active");
+						clearTimeout(hideTimer);
+						hideTimer = setTimeout(function () {
+							output.removeClass("active");
+						}, 7000);
 					};
 
 			for (i = 0; i < plugins.rdMailForm.length; i++) {
@@ -1179,10 +1179,9 @@
 						formHasCaptcha = false;
 
 				$form.attr('novalidate', 'novalidate').ajaxForm({
-					data:         {
-						"form-type": $form.attr("data-form-type") || "contact",
-						"counter":   i
-					},
+					dataType:     'json',
+					// Read by the callbacks below; kept out of "data" so it is not e-mailed
+					extraData:    {"counter": i},
 					beforeSubmit: function (arr, $form, options) {
 						if (isNoviBuilder)
 							return;
@@ -1193,6 +1192,7 @@
 								captcha = form.find('.recaptcha'),
 								captchaFlag = true;
 
+						clearTimeout(hideTimer);
 						output.removeClass("active error success");
 
 						if (isValidated(inputs, captcha)) {
@@ -1253,8 +1253,8 @@
 						var output = $("#" + $(plugins.rdMailForm[this.extraData.counter]).attr("data-form-output")),
 								form = $(plugins.rdMailForm[this.extraData.counter]);
 
-						output.text(msg[result]);
 						form.removeClass('form-in-process');
+						showSendError(output);
 
 						if (formHasCaptcha) {
 							grecaptcha.reset();
@@ -1268,6 +1268,13 @@
 								output = $("#" + form.attr("data-form-output")),
 								select = form.find('select');
 
+						// FormSubmit answers 200 even when the message was not sent
+						if (!result || String(result.success) !== 'true') {
+							form.removeClass('form-in-process');
+							showSendError(output);
+							return;
+						}
+
 						form
 						.addClass('success')
 						.removeClass('form-in-process');
@@ -1276,22 +1283,7 @@
 							grecaptcha.reset();
 						}
 
-						result = result.length === 5 ? result : 'MF255';
-						output.text(msg[result]);
-
-						if (result === "MF000") {
-							if (output.hasClass("snackbars")) {
-								output.html('<p><span class="icon text-middle mdi mdi-check icon-xxs"></span><span>' + msg[result] + '</span></p>');
-							} else {
-								output.addClass("active success");
-							}
-						} else {
-							if (output.hasClass("snackbars")) {
-								output.html('<p><span class="icon text-middle mdi mdi-check icon-xxs"></span><span>' + msg[result] + '</span></p>');
-							} else {
-								output.addClass("active error");
-							}
-						}
+						output.html('<p><span class="icon text-middle fa fa-check icon-xxs"></span><span>Message sent! We will be in touch shortly.</span></p>');
 
 						form.clearForm();
 
@@ -1301,10 +1293,10 @@
 
 						form.find('input, textarea').trigger('blur');
 
-						setTimeout(function () {
+						hideTimer = setTimeout(function () {
 							output.removeClass("active error success");
 							form.removeClass('success');
-						}, 3500);
+						}, 5000);
 					}
 				});
 			}
